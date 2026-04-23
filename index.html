@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Obsidian | Feed</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================
+       CSS CUSTOM PROPERTIES (design tokens)
+    ===================================================== */
+    :root {
+      --color-background:              #121314;
+      --color-surface:                 #121314;
+      --color-surface-dim:             #121314;
+      --color-surface-bright:          #38393a;
+      --color-surface-container-lowest:#0d0e0f;
+      --color-surface-container-low:   #1b1c1d;
+      --color-surface-container:       #1f2021;
+      --color-surface-container-high:  #292a2b;
+      --color-surface-container-highest:#343536;
+      --color-on-surface:              #e3e2e3;
+      --color-on-surface-variant:      #c2c6d8;
+      --color-primary:                 #b3c5ff;
+      --color-primary-container:       #0866ff;
+      --color-on-primary-container:    #f9f7ff;
+      --color-secondary:               #b3c5ff;
+      --color-secondary-container:     #294386;
+      --color-tertiary:                #ffb59b;
+      --color-tertiary-container:      #cb4400;
+      --color-outline:                 #8c90a1;
+      --color-outline-variant:         #424656;
+      --color-inverse-surface:         #e3e2e3;
+      --color-inverse-on-surface:      #303031;
+      --color-error:                   #ffb4ab;
+      --color-error-container:         #93000a;
+      --color-green:                   #22c55e;
+      --color-red:                     #ef4444;
+      --color-yellow:                  #eab308;
+      --color-fb-blue:                 #0866ff;
+      --radius-lg:  0.5rem;
+      --radius-xl:  0.75rem;
+      --radius-full: 9999px;
+    }
+
+    /* =====================================================
+       RESET / BASE
+    ===================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html { font-size: 16px; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--color-background);
+      color: var(--color-on-surface);
+      -webkit-font-smoothing: antialiased;
+      letter-spacing: -0.025em;
+      min-height: 100vh;
+    }
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      color: inherit;
+    }
+    input {
+      font-family: inherit;
+    }
+
+    /* Material icon variation */
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      font-size: 1.5rem;
+      line-height: 1;
+      vertical-align: middle;
+      user-select: none;
+    }
+
+    /* =====================================================
+       UTILITY HELPERS
+    ===================================================== */
+    .flex         { display: flex; }
+    .flex-col     { flex-direction: column; }
+    .items-center { align-items: center; }
+    .items-start  { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center  { justify-content: center; }
+    .flex-1       { flex: 1 1 0%; }
+    .relative     { position: relative; }
+    .absolute     { position: absolute; }
+    .fixed        { position: fixed; }
+    .overflow-hidden  { overflow: hidden; }
+    .overflow-y-auto  { overflow-y: auto; }
+    .overflow-x-auto  { overflow-x: auto; }
+    .w-full       { width: 100%; }
+    .h-full       { height: 100%; }
+    .object-cover { object-fit: cover; }
+    .rounded-full { border-radius: var(--radius-full); }
+    .rounded-lg   { border-radius: var(--radius-lg); }
+    .rounded-xl   { border-radius: var(--radius-xl); }
+    .cursor-pointer { cursor: pointer; }
+
+    /* =====================================================
+       TOP NAVIGATION BAR
+    ===================================================== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 50;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      background-color: rgba(18, 19, 20, 0.70);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.40);
+      letter-spacing: -0.05em;
+    }
+
+    .navbar__left {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .navbar__logo {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--color-on-surface);
+      letter-spacing: -0.05em;
+    }
+
+    .navbar__search {
+      display: none;
+      align-items: center;
+      gap: 0.75rem;
+      background-color: var(--color-surface-container-high);
+      border-radius: var(--radius-full);
+      padding: 0.5rem 1rem;
+    }
+    @media (min-width: 768px) {
+      .navbar__search { display: flex; }
+    }
+
+    .navbar__search input {
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 0.875rem;
+      width: 16rem;
+      color: var(--color-on-surface);
+    }
+    .navbar__search input::placeholder {
+      color: var(--color-on-surface-variant);
+    }
+    .navbar__search .material-symbols-outlined {
+      color: var(--color-on-surface-variant);
+    }
+
+    .navbar__nav {
+      display: none;
+      align-items: center;
+      gap: 2.5rem;
+    }
+    @media (min-width: 1024px) {
+      .navbar__nav { display: flex; }
+    }
+
+    .navbar__nav a {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: rgba(227, 226, 227, 0.60);
+      transition: color 0.15s;
+      padding-bottom: 0.5rem;
+      padding-left: 0.25rem;
+      padding-right: 0.25rem;
+    }
+    .navbar__nav a:hover { color: var(--color-on-surface); }
+    .navbar__nav a.active {
+      color: var(--color-fb-blue);
+      border-bottom: 2px solid var(--color-fb-blue);
+    }
+
+    .navbar__right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .icon-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem;
+      border-radius: var(--radius-full);
+      transition: background-color 0.2s, transform 0.2s;
+      color: var(--color-on-surface);
+    }
+    .icon-btn:hover { background-color: #1f2021; }
+    .icon-btn:active { transform: scale(0.95); }
+
+    .navbar__avatar {
+      width: 2rem;
+      height: 2rem;
+      border-radius: var(--radius-full);
+      margin-left: 0.5rem;
+      cursor: pointer;
+      border: 1px solid rgba(66, 70, 86, 0.20);
+      object-fit: cover;
+    }
+
+    /* =====================================================
+       LAYOUT WRAPPER
+    ===================================================== */
+    .layout {
+      display: flex;
+      padding-top: 64px;
+      min-height: 100vh;
+    }
+
+    /* =====================================================
+       LEFT SIDEBAR
+    ===================================================== */
+    .sidebar-left {
+      position: fixed;
+      left: 0;
+      top: 64px;
+      height: calc(100vh - 64px);
+      width: 18rem;
+      background-color: var(--color-background);
+      display: none;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 1rem;
+      overflow-y: auto;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    @media (min-width: 1280px) {
+      .sidebar-left { display: flex; }
+    }
+
+    .sidebar-left__profile {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    .sidebar-left__profile img {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: var(--radius-full);
+      object-fit: cover;
+    }
+    .sidebar-left__profile-name {
+      font-weight: 700;
+      color: var(--color-on-surface);
+    }
+    .sidebar-left__profile-role {
+      font-size: 0.75rem;
+      color: var(--color-on-surface-variant);
+    }
+
+    .sidebar-left a {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-xl);
+      color: rgba(227, 226, 227, 0.70);
+      transition: background-color 0.3s, transform 0.3s;
+    }
+    .sidebar-left a:hover {
+      background-color: rgba(31, 32, 33, 0.50);
+      transform: translateX(0.25rem);
+    }
+    .sidebar-left a.active {
+      background-color: var(--color-surface-container);
+      color: var(--color-fb-blue);
+      transform: translateX(0.25rem);
+    }
+
+    .sidebar-left__divider {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(66, 70, 86, 0.10);
+    }
+
+    .sidebar-left__create-btn {
+      width: 100%;
+      background-color: var(--color-surface-container-high);
+      color: var(--color-on-surface);
+      padding: 0.75rem;
+      border-radius: var(--radius-xl);
+      font-weight: 600;
+      font-size: 0.875rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: background-color 0.15s;
+    }
+    .sidebar-left__create-btn:hover {
+      background-color: var(--color-surface-container-highest);
+    }
+
+    /* =====================================================
+       CENTER / MAIN FEED
+    ===================================================== */
+    .feed {
+      flex: 1;
+      margin-left: 0;
+      margin-right: 0;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+      background-color: var(--color-surface-container-low);
+      min-height: 100vh;
+    }
+    @media (min-width: 1280px) { .feed { margin-left: 18rem; } }
+    @media (min-width: 1024px) { .feed { margin-right: 20rem; } }
+
+    /* =====================================================
+       STORY TRAY
+    ===================================================== */
+    .story-tray {
+      width: 100%;
+      max-width: 42rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+    }
+    /* hide scrollbar visually but keep functionality */
+    .story-tray::-webkit-scrollbar { display: none; }
+    .story-tray { scrollbar-width: none; }
+
+    .story-tray__inner {
+      display: flex;
+      gap: 0.75rem;
+      min-width: max-content;
+    }
+
+    .story-card {
+      width: 7rem;
+      height: 12rem;
+      border-radius: var(--radius-xl);
+      background-color: var(--color-surface-container);
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      border: 1px solid rgba(66, 70, 86, 0.10);
+      flex-shrink: 0;
+    }
+
+    /* Create Story card */
+    .story-card--create {
+      display: flex;
+      flex-direction: column;
+    }
+    .story-card--create .story-card__top {
+      height: 75%;
+      overflow: hidden;
+    }
+    .story-card--create .story-card__top img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s;
+    }
+    .story-card--create:hover .story-card__top img {
+      transform: scale(1.10);
+    }
+    .story-card--create .story-card__bottom {
+      height: 25%;
+      background-color: var(--color-surface-container-high);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      padding-top: 1rem;
+    }
+    .story-card__add-btn {
+      position: absolute;
+      top: -1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2rem;
+      height: 2rem;
+      background-color: var(--color-fb-blue);
+      border-radius: var(--radius-full);
+      border: 4px solid var(--color-surface-container-high);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .story-card__add-btn .material-symbols-outlined {
+      font-size: 1.125rem;
+      color: #ffffff;
+    }
+    .story-card__label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--color-on-surface);
+    }
+
+    /* Normal story cards */
+    .story-card--normal img.story-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.75);
+      transition: transform 0.5s;
+      position: absolute;
+      inset: 0;
+    }
+    .story-card--normal:hover img.story-bg {
+      transform: scale(1.10);
+    }
+    .story-card__avatar-ring {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      width: 2rem;
+      height: 2rem;
+      border-radius: var(--radius-full);
+      border: 2px solid var(--color-fb-blue);
+      padding: 0.125rem;
+      overflow: hidden;
+    }
+    .story-card__avatar-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius-full);
+      object-fit: cover;
+    }
+    .story-card__name {
+      position: absolute;
+      bottom: 0.75rem;
+      left: 0.75rem;
+      font-size: 10px;
+      font-weight: 700;
+      color: #ffffff;
+      filter: drop-shadow(0 4px 3px rgba(0,0,0,0.07)) drop-shadow(0 2px 2px rgba(0,0,0,0.06));
+    }
+
+    /* =====================================================
+       POST CREATOR
+    ===================================================== */
+    .post-creator {
+      width: 100%;
+      max-width: 42rem;
+      background-color: var(--color-surface-container-highest);
+      border-radius: var(--radius-xl);
+      padding: 1rem;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.10), 0 8px 10px -6px rgba(0,0,0,0.10);
+    }
+    .post-creator__top {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      border-bottom: 1px solid rgba(66, 70, 86, 0.10);
+      padding-bottom: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    .post-creator__top img {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: var(--radius-full);
+      object-fit: cover;
+    }
+    .post-creator__input-btn {
+      flex: 1;
+      background-color: var(--color-surface-container-high);
+      border-radius: var(--radius-full);
+      padding: 0.5rem 1rem;
+      text-align: left;
+      font-size: 0.875rem;
+      color: var(--color-on-surface-variant);
+      transition: background-color 0.15s;
+    }
+    .post-creator__input-btn:hover {
+      background-color: var(--color-surface-container-highest);
+    }
+    .post-creator__actions {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem;
+    }
+    .post-creator__action-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.5rem;
+      border-radius: var(--radius-lg);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--color-on-surface-variant);
+      transition: background-color 0.15s;
+    }
+    .post-creator__action-btn:hover {
+      background-color: var(--color-surface-container-high);
+    }
+    .post-creator__action-btn .material-symbols-outlined { font-size: 1.25rem; }
+    .icon-red    { color: var(--color-red); }
+    .icon-green  { color: var(--color-green); }
+    .icon-yellow { color: var(--color-yellow); }
+
+    /* =====================================================
+       FEED POST CARD
+    ===================================================== */
+    .post-card {
+      width: 100%;
+      max-width: 42rem;
+      background-color: var(--color-surface-container);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.10), 0 4px 6px -4px rgba(0,0,0,0.10);
+      border: 1px solid rgba(66, 70, 86, 0.05);
+    }
+
+    .post-card__header {
+      padding: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .post-card__author {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    .post-card__author img {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: var(--radius-full);
+      object-fit: cover;
+    }
+    .post-card__author-name {
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: var(--color-on-surface);
+    }
+    .post-card__meta {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 11px;
+      color: var(--color-on-surface-variant);
+    }
+    .post-card__meta .material-symbols-outlined { font-size: 0.75rem; }
+
+    .post-card__more-btn {
+      padding: 0.5rem;
+      border-radius: var(--radius-full);
+      color: var(--color-on-surface-variant);
+      transition: background-color 0.15s;
+    }
+    .post-card__more-btn:hover { background-color: var(--color-surface-container-high); }
+
+    .post-card__body {
+      padding: 0 1rem 0.75rem;
+      font-size: 0.875rem;
+      color: var(--color-on-surface);
+      line-height: 1.625;
+    }
+
+    .post-card__image {
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background-color: var(--color-surface-container-low);
+    }
+    .post-card__image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .post-card__footer {
+      padding: 1rem;
+    }
+
+    .post-card__stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(66, 70, 86, 0.10);
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .reaction-icons {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .reaction-icon-stack {
+      display: flex;
+    }
+    .reaction-icon-stack > div {
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--color-surface-container);
+      margin-left: -0.25rem;
+    }
+    .reaction-icon-stack > div:first-child { margin-left: 0; }
+    .reaction-icon-stack .material-symbols-outlined { font-size: 10px; color: #fff; }
+    .reaction-bg-blue { background-color: var(--color-fb-blue); }
+    .reaction-bg-red  { background-color: var(--color-red); }
+
+    .post-card__counts {
+      display: flex;
+      gap: 0.75rem;
+      font-size: 0.75rem;
+      color: var(--color-on-surface-variant);
+      font-weight: 500;
+    }
+    .reaction-count {
+      font-size: 0.75rem;
+      color: var(--color-on-surface-variant);
+      margin-left: 0.25rem;
+    }
+
+    .post-card__actions {
+      display: flex;
+      justify-content: space-between;
+    }
+    .post-action-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.5rem;
+      border-radius: var(--radius-lg);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--color-on-surface-variant);
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .post-action-btn:hover { background-color: var(--color-surface-container-high); }
+    .post-action-btn:hover.btn-like { color: var(--color-fb-blue); }
+    .post-action-btn.btn-loved { color: var(--color-fb-blue); }
+    .post-action-btn .material-symbols-outlined { font-size: 1.25rem; }
+
+    /* =====================================================
+       RIGHT SIDEBAR (CONTACTS)
+    ===================================================== */
+    .sidebar-right {
+      position: fixed;
+      right: 0;
+      top: 64px;
+      height: calc(100vh - 64px);
+      width: 20rem;
+      background-color: var(--color-background);
+      display: none;
+      flex-direction: column;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+    @media (min-width: 1024px) {
+      .sidebar-right { display: flex; }
+    }
+
+    .sidebar-right__section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding: 0 0.5rem;
+    }
+    .sidebar-right__section-title {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--color-on-surface-variant);
+    }
+    .sidebar-right__section-header .icon-actions {
+      display: flex;
+      gap: 0.75rem;
+    }
+    .sidebar-right__section-header .icon-actions .material-symbols-outlined {
+      font-size: 0.875rem;
+      color: var(--color-on-surface-variant);
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .sidebar-right__section-header .icon-actions .material-symbols-outlined:hover {
+      color: var(--color-on-surface);
+    }
+
+    .contacts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem;
+      border-radius: var(--radius-xl);
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+    .contact-item:hover { background-color: var(--color-surface-container); }
+    .contact-item__avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .contact-item__avatar-wrap img {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: var(--radius-full);
+      object-fit: cover;
+    }
+    .contact-item__online-dot {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 0.75rem;
+      height: 0.75rem;
+      background-color: var(--color-green);
+      border: 2px solid #121314;
+      border-radius: var(--radius-full);
+    }
+    .contact-item__name {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-on-surface);
+      transition: color 0.15s;
+    }
+    .contact-item:hover .contact-item__name { color: var(--color-primary); }
+
+    .sidebar-right__groups {
+      margin-top: 2rem;
+      border-top: 1px solid rgba(66, 70, 86, 0.10);
+      padding-top: 1rem;
+      padding-left: 0.5rem;
+    }
+    .groups-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-top: 1rem;
+    }
+    .group-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem;
+      border-radius: var(--radius-xl);
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+    .group-item:hover { background-color: var(--color-surface-container); }
+    .group-item__icon {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: var(--radius-xl);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .group-item__icon--blue {
+      background-color: rgba(8, 102, 255, 0.20);
+      color: var(--color-primary);
+    }
+    .group-item__icon--orange {
+      background-color: rgba(203, 68, 0, 0.20);
+      color: var(--color-tertiary);
+    }
+    .group-item__name {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-on-surface);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================================================
+       TOP NAVIGATION BAR
+  ================================================= -->
+  <header class="navbar">
+    <div class="navbar__left">
+      <span class="navbar__logo">FaceBook</span>
+      <div class="navbar__search">
+        <span class="material-symbols-outlined">search</span>
+        <input type="text" placeholder="Search Obsidian" />
+      </div>
+    </div>
+
+    <nav class="navbar__nav">
+      <a href="#" class="active">
+        <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;">home</span>
+        <span>Home</span>
+      </a>
+      <a href="#">
+        <span class="material-symbols-outlined">explore</span>
+        <span>Explore</span>
+      </a>
+      <a href="#">
+        <span class="material-symbols-outlined">smart_display</span>
+        <span>Watch</span>
+      </a>
+      <a href="#">
+        <span class="material-symbols-outlined">storefront</span>
+        <span>Marketplace</span>
+      </a>
+    </nav>
+
+    <div class="navbar__right">
+      <button class="icon-btn" title="Notifications">
+        <span class="material-symbols-outlined">notifications</span>
+      </button>
+      <button class="icon-btn" title="Messages">
+        <span class="material-symbols-outlined">chat</span>
+      </button>
+      <button class="icon-btn" title="Settings">
+        <span class="material-symbols-outlined">settings</span>
+      </button>
+      <img
+        src="https://lh3.googleusercontent.com/aida-public/AB6AXuD10WGpUnbXeMP5BDk_QnPSr7qSl7veVIlc3-IiYGXMdpmFuTYXsIq0dtbLHeC2rtVnm7enWiK4xsPj1IG4xEfvJVLYZMnqgPMv4ipsjt1u7k6WDRB2N3qfzyTCsqVB1XGjaMP9iDAoHNPYFq5_Jv2P8jnKAP1ZXaodf5Bi2Gj8vbViSjp_wBGjfraKSUimW1mAliUcvyYaaC60gtz2ELfsGDs0a6kpj7xHD9Iwm2bL503R_vrqrB1-9Lq_DGG3YJ7qJw_27gdoNck"
+        alt="User avatar"
+        class="navbar__avatar"
+      />
+    </div>
+  </header>
+
+  <!-- ================================================
+       LAYOUT WRAPPER
+  ================================================= -->
+  <div class="layout">
+
+    <!-- =============================================
+         LEFT SIDEBAR
+    ============================================== -->
+    <aside class="sidebar-left">
+      <div class="sidebar-left__profile">
+        <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBXxiHbmFPVwuMA7Dk2X2G4CmdGtB7fbYlKxfRVL-uJ5l04IPUxAW_7URsdRWPZeVZzOIbx_pCkB3OdFYQq7pC7Vy4FxGGQKXup0G4_hml3GRI0MOOGoSg2d5hjfwZv9fknLEI4Lu0Y7nI57HO2hjvtQ6d_6Y5LdBVyBk6gzzcbkxHXCdJtmjOfM91c1DuipRooG6nsf-ps1GrPNtzl9MPkx3Ute4-a8Zf6_OQnuYQKqiODrVr8coPT3EZWQ6NlxNXGpuFR5u_OQVc" alt="Alex Curator profile photo" />
+        <div>
+          <p class="sidebar-left__profile-name">Believe Onomine</p>
+          <p class="sidebar-left__profile-role">Premium Member</p>
+        </div>
+      </div>
+
+      <a href="#" class="active">
+        <span class="material-symbols-outlined">group</span>
+        <span>Friends</span>
+      </a>
+      <a href="#">
+        <span class="material-symbols-outlined">groups</span>
+        <span>Groups</span>
+      </a>
+      <a href="#">
+        <span class="material-symbols-outlined">storefront</span>
+        <span>Marketplace</span>
+      </a>
+      <a href="#">
+        <span class="material-symbols-outlined">bookmark</span>
+        <span>Saved</span>
+      </a>
+      <a href="#">
+        <span class="material-symbols-outlined">history</span>
+        <span>Memories</span>
+      </a>
+
+      <div class="sidebar-left__divider">
+        <button class="sidebar-left__create-btn">
+          <span class="material-symbols-outlined">add</span>
+          Create New Group
+        </button>
+      </div>
+    </aside>
+
+    <!-- =============================================
+         CENTER FEED
+    ============================================== -->
+    <main class="feed">
+
+      <!-- Story Tray -->
+      <div class="story-tray">
+        <div class="story-tray__inner">
+
+          <!-- Create Story -->
+          <div class="story-card story-card--create">
+            <div class="story-card__top">
+              <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDOtjc7-_hWgLeNaOp9eLZ0_oF8bXUhpUmppFESEB2PCpaXNfwBHG3Zxev4ojBmF6nLAZuvdfSdInN-hANgZ7w74bmhkkYbEXAWDLYFjZK8NncrJSxdOaUP1DEAocUCAlk-Ahaj1OmCY17CbPm62JMl4ZBQQPyqNP4wiZ58ml0LcqSN5ebZkr8wowVuegnooORsQOwVuF6leoVKGX0wFUqKGqWfsopHsZCb7V6B6FJwjO4_jR6Veum2qjypBwv3Td1_psLjiSqy2Y8" alt="Create story thumbnail" />
+            </div>
+            <div class="story-card__bottom">
+              <div class="story-card__add-btn">
+                <span class="material-symbols-outlined">add</span>
+              </div>
+              <span class="story-card__label">Create story</span>
+            </div>
+          </div>
+
+          <!-- Story 1: Sarah Jenkins -->
+          <div class="story-card story-card--normal">
+            <img class="story-bg" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAE_vnv49YbYRGPS4973ngKSdugS54U0DozM4nPADm1Pzf2zjoAMi_KvPI629ZUVxVB4I0RiZzwf_OU2C9u4ZEiiABtXYkiO_fkNCzvFW62xqGC8Ox_-Y_mhyr4gx8pyP-fuvkeL3Uiv3smRlIQqH7dzSGwBsNTAjlvXMr2NuQZAJ8oE7BWvzYBciItEGhQV1hikpOpE-jmHCk7ESwMy9bdDya44nLerTNvj_ncywTFjStyrbiKfVxUmYsZ9Z4_kFVcJGLQvOs87zo" alt="Paris story background" />
+            <div class="story-card__avatar-ring">
+              <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAYa-o26CsV566YDIFs3NpFjcHgZd497pTTMJYJTBOHBEIl__W3sd_SKgscJq9mHDRyXZkTwlPM5Y1-VzucmvyMHk8K9xmyjrx-ZZpiUJ20MCZJfMSL78prh5QIuWl3XWf0MTxUcYF4qi9ceEvddau93PdaxEA7gPWE-mk1JxOr6x1Xc9_o8pqzlb6aNDFhbrHjycZEQMX3NfVXi4Iw9n8V-NxZXQ_tUCSk95pXLosgD-OHJ24f1msJ459twuDic-EIDLC1FdNqiZc" alt="Sarah Jenkins avatar" />
+            </div>
+            <span class="story-card__name">Sarah Kojo</span>
+          </div>
+
+          <!-- Story 2: Marcus Voe -->
+          <div class="story-card story-card--normal">
+            <img class="story-bg" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDWv_hSdE9xCTvKqcpwTxDsuTRPMVaDMiNVMfxwySlB7HZRtep3dNorCEc1869HXCowhaVPT11VHqIJ_56qwsMA9bo4wb8dqyAR8AsV_9q8506hj3yIPa5FUntD25f-QGDkkzATXeFYFKXeSlZ2UoboODq35qQRiBu43u_xIBW6YylU5cgwMKhZZHmbwmZfoPi2XhjzCddyvILqF2_kM9ez1XN8uWRz3RNfPDF-rYtvxFxfwMVbSuZHUTGC2UxfoVoCf3Ix0oheins" alt="Architecture story background" />
+            <div class="story-card__avatar-ring">
+              <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDO3mAe5Uv6K29TyfkMIyvXwAJBskYgwxm-edhCfBqgrdg5tERIydKHGZMKJoYEuiQqTr1sf4uABjZPF8IlEO-UPWHGDOc4UQo7JMKdznNYi1iKu4L5kLuX0GHRMLFuBod5fFBaJ5sUHdraMQ6NEs0hqCu7QorHAJbBL3pM9v5hu_Z2-TRYRv-xSyC8j4V7i9UCfLPGwouWjWbgDkmxukMS7St_x11tTrk9xF6Azi3SoIwcB6KNSKQlUsevCb3BzMvUGwcZl-J2vwA" alt="Marcus Voe avatar" />
+            </div>
+            <span class="story-card__name">Marcus Voe</span>
+          </div>
+
+          <!-- Story 3: Elena Wright -->
+          <div class="story-card story-card--normal">
+            <img class="story-bg" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCjGaCI7HqDsy5s2CCoUWi5K0Q6p5mfvvw13xZ-0913hAKZsaNdb7tutC5Gr5jps9zY75uv_s5t9hOx4-41GWeERONc4Ny9m0WNDEbr29oEMXjXHZsbo_0elJpi6UmfVpbTcufpFvnCYO10DKRWZR_KiTchyeAccayezvbq-SB_GbrZNHF8AtOf4SUVQeP2QaAszeebi0VBfH0AB3UvlQ3iweHkqNhMNR3dPKvgHdhzKy2O3BmKXqzA7aKiUYdbmGWCkrYSICV2tyQ" alt="Code story background" />
+            <div class="story-card__avatar-ring">
+              <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAnrEvcoHZJTIWePyy-5WMxZ2eCAZJzCmI7hBTm52fYK0cDQCOo8U_8C5yntEEGuOuXt1ycTqWSfnWy2lT04aXEnf_jo0cHqIvQhj-0Enrje2Wf5xWb0eYJXWLLLY_GpdLb95UqTF3tCgKD2LzSR3AqWmwRrXhcKbtn3Y-OFDJZd4vdlKmVaey6hOln98nNENGBRpgVDFkJrlpr51t6nnJrpNvKGyCY2i8SKhknKHwKqRDN86brH0X8z2Wr1XsgPspJMzZMrBXOwTM" alt="Elena Wright avatar" />
+            </div>
+            <span class="story-card__name">Elena Wright</span>
+          </div>
+
+          <!-- Story 4: David Chen -->
+          <div class="story-card story-card--normal">
+            <img class="story-bg" src="https://lh3.googleusercontent.com/aida-public/AB6AXuABHH-JdVvEKP2pticlnYhNTcAdblasN9zI44WH3ALElYLB0VwM92NXiaLx-V7k9PzNeKR-HMTT0CyAh7eYS_nN-OHdfc_aOFS5udDTgw4paHSyCfZdOqVhheVTcDecAJyqf44Ms6HhmDFnSOHghmhTiCsNyTseQkn9e1pt8TZh036va2BTH_7CDZ7DrCa3nZ-FRObVG0qGq_Ntfw2yO9kF3-sMuh_Gysc8pR_yYb5Am0NoHKTq8vdbMDGa6oDh9r_8WMCR58rjNXc" alt="Forest story background" />
+            <div class="story-card__avatar-ring">
+              <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCI-fJvwK5noq2B_EGZofYwJwjh6Ui00Cn4tUVMzZyqrj9BeK0LF0mMqXooFagq9ox-dBYid1uJf97V5uFW2NgzIfMkbNJjcLOeORtGLFnJ6K-izjQb1gDFYGPLmI81kNR86sMdP6JJq0cLO7B14Glkm0F2MUhPTKW1JwNRymAMC_0RC26IFRFLuMGWn8HSEojkk91UhhUKQtkBr1tvf0EYTzCjxmo--rm6kmOkA52IA7lYx19zuttQM4T6kWfJRtJLNNJBmo76f_A" alt="David Chen avatar" />
+            </div>
+            <span class="story-card__name">David Chen</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Post Creator -->
+      <div class="post-creator">
+        <div class="post-creator__top">
+          <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCd4m1rO3tmh9MaweghpSMeWZJqOXv0jh6yLKhq3hXSNknBs504zsUeqrCI47npPEvRQJYttnseZft7_B4Ens1yW3TgfqZQQXLKuTyjQxbJHzQg3m2km8WGQMoprXUudE2HyL8BQ-L3xNwMH3Am4ET3xufLh0jAXw85xyO3OHXkPD_NnOxWj-n8Z5P5iV3ehcb6OJv0SLuHI-VBpDUUd3fRrEvpjCIdgb-dmQRvO6fH0E9pXEU8D2W2i-jAts3ZnJdohjUqvlwblkE" alt="Your profile photo" />
+          <button class="post-creator__input-btn">What's on your mind, Alex?</button>
+        </div>
+        <div class="post-creator__actions">
+          <button class="post-creator__action-btn">
+            <span class="material-symbols-outlined icon-red">videocam</span>
+            <span>Live Video</span>
+          </button>
+          <button class="post-creator__action-btn">
+            <span class="material-symbols-outlined icon-green">image</span>
+            <span>Photo/video</span>
+          </button>
+          <button class="post-creator__action-btn">
+            <span class="material-symbols-outlined icon-yellow">mood</span>
+            <span>Feeling/activity</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==========================================
+           FEED POST 1 — Marcus Voe / Tokyo
+      =========================================== -->
+      <article class="post-card">
+        <div class="post-card__header">
+          <div class="post-card__author">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmeVgbAcRIrL_IMv1R26mE-fvJSCoPwzTvOXPVaf5xqO92J2PzgIk6gSqtI_yS1qexntSp3sSC_GPZLg1qB_nE0heHauo6TWIg2GrxrQl0ni436kufXhl_wihf09y06ND-dgqg7F4PkCa3hHXQBJ41isbJT6sdk_ZIZZne0I9VY3FTrs66RIrcw-iFYFijC75ejR80bmBWVz-Z9mw-LJ-B-9ACnPqz1JEwlPz_0si8n34CnjfLlk1nPy9pK2T9ysZKzave0eq960I" alt="Marcus Voe" />
+            <div>
+              <p class="post-card__author-name">Marcus Voe</p>
+              <div class="post-card__meta">
+                <span>2 hours ago</span>
+                <span>•</span>
+                <span class="material-symbols-outlined">public</span>
+              </div>
+            </div>
+          </div>
+          <button class="post-card__more-btn">
+            <span class="material-symbols-outlined">more_horiz</span>
+          </button>
+        </div>
+
+        <div class="post-card__body">
+          <p>Spent the morning exploring the hidden corners of Tokyo. The architecture here never ceases to amaze me with its blend of tradition and future. 🏮🏙️</p>
+        </div>
+
+        <div class="post-card__image">
+          <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBLdoKwknSbRdaWHHu2_XDxXTQr88wrdWObAqaGXxlGDFEl9OvQqdH48br7Ku_TV9QlVV_8YgK-xMHmJIusJwJlgPMHRX3WjE-TT15kazXRi_KkU6WLnO8gOjUwa5d7pv0O0D5mfMY-cmEx7BKxjEFr7zl6SpyJ4nfavkQWfWjDQzNy6zV4feUdFfCsM0571Ro9UE9Iudx3nNGSv_1ku1Jweqng_3aUIpUA42yc5ZmwpVmwyaczpHS9xJ-soTWPtX_YwtGHsct08h0" alt="Tokyo skyline at dusk" />
+        </div>
+
+        <div class="post-card__footer">
+          <div class="post-card__stats">
+            <div class="reaction-icons">
+              <div class="reaction-icon-stack">
+                <div class="reaction-bg-blue">
+                  <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;">thumb_up</span>
+                </div>
+                <div class="reaction-bg-red">
+                  <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;">favorite</span>
+                </div>
+              </div>
+              <span class="reaction-count">428</span>
+            </div>
+            <div class="post-card__counts">
+              <span>12 comments</span>
+              <span>4 shares</span>
+            </div>
+          </div>
+          <div class="post-card__actions">
+            <button class="post-action-btn btn-like" onclick="toggleLike(this)">
+              <span class="material-symbols-outlined">thumb_up</span>
+              <span>Like</span>
+            </button>
+            <button class="post-action-btn">
+              <span class="material-symbols-outlined">chat_bubble</span>
+              <span>Comment</span>
+            </button>
+            <button class="post-action-btn">
+              <span class="material-symbols-outlined">share</span>
+              <span>Share</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==========================================
+           FEED POST 2 — Sarah Jenkins / Book
+      =========================================== -->
+      <article class="post-card">
+        <div class="post-card__header">
+          <div class="post-card__author">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbYxe9_ZTxQDGpV59pkKt5HmDbqTJSsf06rX8LSAo3204hursysVFJgOcWOy-nvlSz4e9SkkQwnDk2fjakCPOqWhmPlZfu-wJwaJaB5cnSfvFQjPBlhDjiqOX2YAA-xn0LB1_6SJ39XR2kjzT1sDiIVKlHGBiu2GzUwmsStjPuIffo2xjS_4uxB3o6xzQvg4sl50NemSDM8UauWXl0rfd8Pdtq3gwtYAm_wU6kkIeG6oSbBJAQeh6C9cifvsf3s9rGcNM91K0Y0kc" alt="Sarah Jenkins" />
+            <div>
+              <p class="post-card__author-name">Sarah Kojo</p>
+              <div class="post-card__meta">
+                <span>5 hours ago</span>
+                <span>•</span>
+                <span class="material-symbols-outlined">group</span>
+              </div>
+            </div>
+          </div>
+          <button class="post-card__more-btn">
+            <span class="material-symbols-outlined">more_horiz</span>
+          </button>
+        </div>
+
+        <div class="post-card__body">
+          <p>Just finished reading "The Art of Curating Depth". It completely changed how I think about digital design spaces. Highly recommend it to anyone in the collective! 🎨✨</p>
+        </div>
+
+        <div class="post-card__footer">
+          <div class="post-card__stats">
+            <div class="reaction-icons">
+              <div class="reaction-icon-stack">
+                <div class="reaction-bg-red">
+                  <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;">favorite</span>
+                </div>
+              </div>
+              <span class="reaction-count">1.2K</span>
+            </div>
+            <div class="post-card__counts">
+              <span>84 comments</span>
+              <span>15 shares</span>
+            </div>
+          </div>
+          <div class="post-card__actions">
+            <button class="post-action-btn btn-loved">
+              <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;">favorite</span>
+              <span>Loved</span>
+            </button>
+            <button class="post-action-btn">
+              <span class="material-symbols-outlined">chat_bubble</span>
+              <span>Comment</span>
+            </button>
+            <button class="post-action-btn">
+              <span class="material-symbols-outlined">share</span>
+              <span>Share</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- =============================================
+         RIGHT SIDEBAR — Contacts
+    ============================================== -->
+    <aside class="sidebar-right">
+      <div class="sidebar-right__section-header">
+        <h3 class="sidebar-right__section-title">Contacts</h3>
+        <div class="icon-actions">
+          <span class="material-symbols-outlined">videocam</span>
+          <span class="material-symbols-outlined">search</span>
+          <span class="material-symbols-outlined">more_horiz</span>
+        </div>
+      </div>
+
+      <div class="contacts-list">
+        <div class="contact-item">
+          <div class="contact-item__avatar-wrap">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMyddgcq-gMxiBZ5Uz_uEJzIm33mYK0Sa4iYQ4el5zjAQm_JKnT-QZsJnRDLydnKfIYYQIVVca7sUJpb-ZbGJRY4qx1akACLlx8FETXELUy2hsXrqZmPo_ODk2QEvvsd2mDL5jxBwgjJVDTAxwbXJ4xBLHDvTV03fb7-3CjrvZh_9FZoFc4MTaCILDk2X05uS-U0cSg1TbSzZUtmV4XE8lPZQpnmUVHlR4c6Lv-u2o8iXoAhuO_YuC72O89LYWsMvY-fgjShmUfAY" alt="David Chen" />
+            <div class="contact-item__online-dot"></div>
+          </div>
+          <span class="contact-item__name">David Chen</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item__avatar-wrap">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAI9lWNP3R_VP0PPmPh6lI6y9rw3QN-o0uSQlcIk_2UjimRBzKUm4iXrH_PKZQpx1_IKS_dVMqLSswZpCOc9QKYVpdaspEFj9HkJhewm0YGmccL0zMMi0lBp3jrKALVJ0lhZuf5SomRb42oQ7nqKIGRAqBc9ZSmznCfj8jo3cQgbgVtIHWmHYVmQo348n3MwNv-o-JmgL5oqibjrRElrJEZyHavUx1z75_Un_Yq1YLmOARbp_m-fXVf8BbvyrvAFRzU__ob_1m2w48" alt="Amanda Opoku" />
+            <div class="contact-item__online-dot"></div>
+          </div>
+          <span class="contact-item__name">Amanda Opoku</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item__avatar-wrap">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCyPFmSYCYDYIVBso4ejD0x6hqFvUdvNlzTN9dOJKT6x_IYKFmh2v0XaNROEG_xkrLIS-xx-nYESd_0to8qkyltIZsWNAZq4aC5AijEE-0lg1BSGFDw0DqFQQJ7n7oweCNw_oF6KBC5OFBnKaPZv_hP6EhbjqRgiBHKgOMmOpBwSg0KtlF5YHR683R9_SqMujTiZGSZxVtUswWYNlmbk817X0kQAeFgjYKdR6UwwcKdCuJVuMIL4I_9OJz_IVadrscTTKPOcAJHQB8" alt="Believe" />
+            <div class="contact-item__online-dot"></div>
+          </div>
+          <span class="contact-item__name">Believe</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item__avatar-wrap">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuA3yGu_0tG1f-QRl197s6Qqtjn7Xd1EWewBo-D3RWqmx3Gf1yir4RLWPNxVYs5Ql512P3ADRmh9rhggLwGlJus-yY6-DZDPiiE4jWATNSO1FhTLsflKsqK1dY9Yjks6VCz1F3oh0H7L9Pokj5vAh0BWOLm-MA5KI68FyziGG7HQR1C3ScZDBaSzHngC542L0FI98ybd548ECd3AQM0nW96eLOZu-N9adcXve6-0Zl92GlOtIQ2B8RnnMaFkAT3wbMmQxGvd5Wg3uFM" alt="Valentina" />
+            <div class="contact-item__online-dot"></div>
+          </div>
+          <span class="contact-item__name">Valentina</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item__avatar-wrap">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuA8V-uHh5u36152zI-XqOgr70kksWZyfl9T44CZKF4N175juIMhPZJAyxIcUgI-OADKeyulf2X998Dc5vSsFWn3GdJ9cwsHYEgL-J6UaZa7C3GeBIIbBy8JZVFVVQEnRbRDfJXJT0Eg5PWcXW4vmr8b58SM43NVZF_nKh07_ycW_e-Yr2Hc7aIFIbpRuo1EdH0uw8sk3jUAEfcyxDMZW_EXN3awC0gzhP72n95dCMOrwYDnLquSV5rdJil8tKpRxT58xVYmE7kImyo" alt="clara_dev" />
+            <div class="contact-item__online-dot"></div>
+          </div>
+          <span class="contact-item__name">clara_dev</span>
+        </div>
+      </div>
+
+      <div class="sidebar-right__groups">
+        <h3 class="sidebar-right__section-title">Group Conversations</h3>
+        <div class="groups-list">
+          <div class="group-item">
+            <div class="group-item__icon group-item__icon--blue">
+              <span class="material-symbols-outlined">architecture</span>
+            </div>
+            <span class="group-item__name">Design Collective</span>
+          </div>
+          <div class="group-item">
+            <div class="group-item__icon group-item__icon--orange">
+              <span class="material-symbols-outlined">restaurant</span>
+            </div>
+            <span class="group-item__name">Foodie Explorers</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div><!-- /.layout -->
+
+  <!-- =====================================================
+       BASIC JAVASCRIPT
+  ===================================================== -->
+  <script>
+    // Toggle like button state
+    function toggleLike(btn) {
+      const icon = btn.querySelector('.material-symbols-outlined');
+      const label = btn.querySelector('span:last-child');
+      const isLiked = btn.dataset.liked === 'true';
+
+      if (isLiked) {
+        btn.dataset.liked = 'false';
+        btn.style.color = '';
+        icon.style.fontVariationSettings = "'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24";
+        label.textContent = 'Like';
+      } else {
+        btn.dataset.liked = 'true';
+        btn.style.color = 'var(--color-fb-blue)';
+        icon.style.fontVariationSettings = "'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24";
+        label.textContent = 'Liked';
+      }
+    }
+
+    // Nav link active state
+    document.querySelectorAll('.navbar__nav a').forEach(function(link) {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        document.querySelectorAll('.navbar__nav a').forEach(function(l) {
+          l.classList.remove('active');
+        });
+        this.classList.add('active');
+      });
+    });
+
+    // Post creator input — open a simple prompt
+    document.querySelector('.post-creator__input-btn').addEventListener('click', function() {
+      var text = prompt("What's on your mind, Alex?");
+      if (text) {
+        alert('Post submitted: "' + text + '"');
+      }
+    });
+  </script>
+
+</body>
+</html>
